@@ -50,6 +50,7 @@ GitHub Releases for this repo carry the images (they are too large for git):
 |---|---|
 | `boot-port-v7.img` | boot (mmcblk0p7): donor ramdisk + stock 3.10.72 kernel + KT107 props + touchflip init service + fixes |
 | `system5.img` | system (mmcblk0p18): LineageOS 14.1 + stock 6.0 vendor blobs + patched services.jar + keylayouts |
+| `system6-gapps.img` | same as `system5.img` with **OpenGApps pico (arm, 7.1, 2022-02-15)** pre-installed (GMS 21.48.57, Play Store 29.2.15) |
 | `twrp-3.6.1-kt107-final.img` | recovery (mmcblk0p8): working TWRP 3.6.1 |
 | `touchflip`, `kdump` | prebuilt static ARM helpers (sources in `scripts/`) |
 
@@ -73,6 +74,37 @@ adb shell "content update --uri content://cmsettings/global --bind value:i:1 --w
 
 Everything else (touch flip, touch calibration, home pad → KEY_HOME, rotation fix, crash fix, thermald
 disable) is baked into the images.
+
+## GApps
+
+Use **OpenGApps pico for arm / Android 7.1** — `open_gapps-arm-7.1-pico-20220215.zip`
+(sha256 `8c26062b0a54b6b6433e9cce11d76a6a12c13cc8fc3dcaee5875af1662a4b74b`, md5
+`ff23028a1fcabbebec0bf3ccb133c0db`; the official opengapps.org/SourceForge links are flaky — the Internet
+Archive copy `archive.org/download/open_gapps-arm-7.1-pico-20220215/` works). It contains GMS 21.48.57,
+Play Store 29.2.15, GSF, Google Services Framework login, Backup Transport, Contact/Calendar sync, TTS,
+ConfigUpdater, ExtServices, partner setup, one-time initializer.
+
+`system6-gapps.img` is the release image with it already installed. To install it into an existing
+`system5` image from TWRP (root adb shell, `/system` mounted rw, 584 MB free after install):
+
+```bash
+adb push open_gapps-arm-7.1-pico-20220215.zip /data/local/tmp/open_gapps.zip   # in Android or TWRP
+# in TWRP:
+adb shell 'mount /system; mkdir -p /tmp/g
+  unzip -o /data/local/tmp/open_gapps.zip "META-INF/com/google/android/update-binary" -d /tmp/g
+  sh /tmp/g/META-INF/com/google/android/update-binary 3 1 /data/local/tmp/open_gapps.zip'
+adb shell reboot
+```
+
+Notes:
+- pico is the right size for 1 GB RAM / no bloat; it installs `com.google.android.setupwizard` alongside
+  the CM setup wizard, `addon.d/70-gapps.sh` (survives OTA scripts), and sysconfig permissions.
+- Play Store / GMS will want to update themselves on first Wi-Fi connection; Google Play services still
+  supports API 23+ so newer 7.1-compatible builds install fine. If sign-in hits Google's "verify it's
+  you"/2FA loop (the old stock Android 6 install did — it had years-old GMS + WebView 53), update GMS
+  first (Play Store → or sideload an arm-v7a nodpi GMS APK that supports API 25) and optionally replace
+  the AOSP WebView (91.0.4472.164 here) with a newer Google WebView build.
+- GApps is only in `system6-gapps.img`; the repo's build scripts produce the un-gapped `system5.img`.
 
 ## The quirks in one screen
 
