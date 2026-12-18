@@ -84,7 +84,7 @@ Archive copy `archive.org/download/open_gapps-arm-7.1-pico-20220215/` works). It
 Play Store 29.2.15, GSF, Google Services Framework login, Backup Transport, Contact/Calendar sync, TTS,
 ConfigUpdater, ExtServices, partner setup, one-time initializer.
 
-`system6-gapps.img` is the release image with it already installed. To install it into an existing
+`system6-gapps.img` is the release image with it already installed (sha256 `4cf824bee67e965a4057433028134aa740640467d44ebda310a8ee6a8bce1d44`). To install it into an existing
 `system5` image from TWRP (root adb shell, `/system` mounted rw, 584 MB free after install):
 
 ```bash
