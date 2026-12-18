@@ -52,6 +52,7 @@ GitHub Releases for this repo carry the images (they are too large for git):
 | `system5.img` | system (mmcblk0p18): LineageOS 14.1 + stock 6.0 vendor blobs + patched services.jar + keylayouts |
 | `system6-gapps.img` | same as `system5.img` with **OpenGApps pico (arm, 7.1, 2022-02-15)** pre-installed (GMS 21.48.57, Play Store 29.2.15) |
 | `twrp-3.6.1-kt107-final.img` | recovery (mmcblk0p8): working TWRP 3.6.1 |
+| `system7-debloated.img` | `system6-gapps.img` + `scripts/debloat.sh` applied (tablet/browsing-only: 39 system apps removed) |
 | `touchflip`, `kdump` | prebuilt static ARM helpers (sources in `scripts/`) |
 
 ## Quick install (assumes stock Android 6 + TWRP already flashed, and a backup taken)
@@ -105,6 +106,28 @@ Notes:
   first (Play Store → or sideload an arm-v7a nodpi GMS APK that supports API 25) and optionally replace
   the AOSP WebView (91.0.4472.164 here) with a newer Google WebView build.
 - GApps is only in `system6-gapps.img`; the repo's build scripts produce the un-gapped `system5.img`.
+
+## Debloat (tablet / browsing-only mode)
+
+`scripts/debloat.sh` removes 39 optional system apps from `/system` (run as root or in TWRP with `/system`
+mounted rw: `mount -o rw,remount /system; sh debloat.sh; sync` then restart). It is already applied in
+`system7-debloated.img` (sha256 `80b1ad71f5c8f157b14c08e63a1473c23e8eb561ae21d522b35a3b468cf83f10`).
+
+Removed: CM/LOS extras (Updater, Recorder, AudioFX, CMAudioService, weather provider/manager, LockClock,
+Eleven music, Gallery2, ExactCalculator), Snap camera (camera HAL is not functional), FM Radio,
+Email/Exchange2, screensavers (BasicDreams, PhotoTable), EasterEgg, printing (PrintSpooler,
+PrintRecommendationService), PicoTts (GoogleTTS stays), Development, and the whole telephony/SMS +
+contacts + calendar stacks (TeleService, Telecom, TelephonyProvider, Dialer, EmergencyInfo,
+CellBroadcastReceiver, CallLogBackup, BlockedNumberProvider, WAPPushManager, messaging, MmsService, Stk,
+Contacts/ContactsProvider/GoogleContactsSyncAdapter, Calendar/CalendarProvider/GoogleCalendarSyncAdapter)
+— the tablet has no SIM and those apps are unused.
+
+Kept on purpose: Jelly (browser), Terminal, DeskClock, wallpapers, CMSettings/CMParts (navbar switch),
+all GApps (Play Store/GMS/WebView), Latin IME, DocumentsUI, system core.
+Verified after debloat: system booted, Settings and Jelly open, no FATALs in logcat, navbar/touch
+unchanged, 12 Google packages remain. Side effects: the lock-screen EMERGENCY shortcut and the Settings
+mobile-network pages no longer work (no Telephony). ~41 MB of /system and ~24 MB RAM freed (the resident
+`com.android.phone` process is gone; contacts/calendar providers weren't running anyway).
 
 ## The quirks in one screen
 
